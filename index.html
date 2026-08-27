@@ -4,90 +4,197 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>My Web | File Vault</title>
-
-    <link rel="stylesheet" href="style.css">
+    <title>My Web — Cloud Vault</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-<div class="app">
+<!-- =====================================================
+     AUTHENTICATION
+===================================================== -->
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
+<div id="authScreen" class="auth-screen">
 
-        <div class="brand">
-            <div class="brand-icon">M</div>
+    <div class="auth-decoration"></div>
+
+    <div class="auth-card">
+
+        <div class="logo">
+            <div class="logo-mark">M</div>
             <div>
-                <h2>My Web</h2>
-                <span>Personal Vault</span>
+                <strong>My Web</strong>
+                <small>Cloud Vault</small>
             </div>
         </div>
 
+        <div class="auth-heading">
+            <span>YOUR PRIVATE SPACE</span>
+            <h1 id="authTitle">Welcome back.</h1>
+            <p id="authSubtitle">
+                Sign in to access your files from anywhere.
+            </p>
+        </div>
+
+        <form id="authForm">
+
+            <label>Email</label>
+            <input
+                type="email"
+                id="email"
+                placeholder="you@example.com"
+                required
+            >
+
+            <label>Password</label>
+            <input
+                type="password"
+                id="password"
+                placeholder="••••••••"
+                minlength="6"
+                required
+            >
+
+            <button class="primary-btn full" type="submit">
+                <span id="authButtonText">Sign In</span>
+            </button>
+
+        </form>
+
+        <button class="auth-switch" id="authSwitch">
+            Don't have an account? <b>Create one</b>
+        </button>
+
+        <p class="auth-note">
+            Your files are stored securely in the cloud.
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     APPLICATION
+===================================================== -->
+
+<div id="app" class="app hidden">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+
+            <div class="logo-mark">M</div>
+
+            <div>
+                <strong>My Web</strong>
+                <small>Cloud Vault</small>
+            </div>
+
+        </div>
+
+
         <nav>
 
-            <button class="nav-item active" data-section="dashboard">
+            <button class="nav-btn active" data-page="dashboard">
                 <span>⌂</span>
                 Dashboard
             </button>
 
-            <button class="nav-item" data-section="files">
+            <button class="nav-btn" data-page="files">
                 <span>▣</span>
                 My Files
             </button>
 
-            <button class="nav-item" data-section="notes">
+            <button class="nav-btn" data-page="notes">
                 <span>✎</span>
                 Notes
             </button>
 
+            <button class="nav-btn" data-page="favorites">
+                <span>☆</span>
+                Favorites
+            </button>
+
         </nav>
 
+
         <div class="sidebar-bottom">
-            <div class="storage-card">
-                <div class="storage-title">
-                    <span>Browser Storage</span>
-                    <span id="storageText">0 files</span>
+
+            <div class="user-card">
+
+                <div class="avatar" id="avatar">
+                    U
                 </div>
 
-                <div class="storage-bar">
-                    <div id="storageProgress"></div>
+                <div class="user-info">
+                    <strong id="userEmail">
+                        User
+                    </strong>
+                    <small>
+                        Cloud account
+                    </small>
                 </div>
 
-                <small>Your files are stored locally.</small>
+                <button id="logoutBtn" title="Sign out">
+                    ↪
+                </button>
+
             </div>
+
         </div>
 
     </aside>
 
 
     <!-- MAIN -->
+
     <main class="main">
 
-        <!-- TOPBAR -->
         <header class="topbar">
 
-            <div>
-                <button class="mobile-menu" id="mobileMenu">☰</button>
-                <span class="page-label" id="pageLabel">Dashboard</span>
+            <div class="top-left">
+
+                <button id="menuBtn" class="menu-btn">
+                    ☰
+                </button>
+
+                <div>
+                    <span class="top-label">MY WEB</span>
+                    <h2 id="pageTitle">
+                        Dashboard
+                    </h2>
+                </div>
+
             </div>
+
 
             <div class="top-actions">
 
-                <div class="search-box">
+                <div class="search">
+
                     <span>⌕</span>
+
                     <input
                         type="search"
-                        id="searchInput"
-                        placeholder="Search files..."
+                        id="search"
+                        placeholder="Search your files..."
                     >
+
                 </div>
 
-                <button class="theme-button" id="themeButton">
+                <button
+                    class="icon-btn"
+                    id="themeBtn"
+                    title="Toggle theme"
+                >
                     ☾
                 </button>
 
@@ -96,161 +203,188 @@
         </header>
 
 
-        <!-- DASHBOARD -->
-        <section class="section active-section" id="dashboard">
+        <!-- =================================================
+             DASHBOARD
+        ================================================= -->
+
+        <section class="page active" id="dashboardPage">
 
             <div class="hero">
 
-                <div>
-                    <p class="eyebrow">YOUR DIGITAL SPACE</p>
+                <div class="hero-content">
+
+                    <span class="eyebrow">
+                        YOUR DIGITAL SPACE
+                    </span>
 
                     <h1>
                         Everything you need,
-                        <span>beautifully organized.</span>
+                        <em>beautifully organized.</em>
                     </h1>
 
-                    <p class="hero-description">
-                        Store your photos, videos, PDFs and notes
-                        in one elegant personal workspace.
+                    <p>
+                        Your personal cloud vault for photos,
+                        videos, documents, PDFs and notes.
                     </p>
 
-                    <button class="primary-button" id="heroUpload">
-                        + Upload Files
+                    <button
+                        class="primary-btn"
+                        id="dashboardUpload"
+                    >
+                        ↑ Upload Files
                     </button>
+
                 </div>
 
-                <div class="hero-decoration">
-                    <div class="orb orb-one"></div>
-                    <div class="orb orb-two"></div>
+                <div class="hero-orbit">
+                    <div></div>
+                    <div></div>
+                    <div></div>
                 </div>
 
             </div>
 
 
-            <!-- STATS -->
-            <div class="stats-grid">
+            <!-- STATISTICS -->
 
-                <div class="stat-card">
+            <div class="stats">
+
+                <div class="stat">
                     <div class="stat-icon">▣</div>
                     <div>
-                        <span>Total Files</span>
+                        <small>Total Files</small>
                         <strong id="totalFiles">0</strong>
                     </div>
                 </div>
 
-                <div class="stat-card">
+                <div class="stat">
                     <div class="stat-icon">▧</div>
                     <div>
-                        <span>Photos</span>
+                        <small>Photos</small>
                         <strong id="photoCount">0</strong>
                     </div>
                 </div>
 
-                <div class="stat-card">
+                <div class="stat">
                     <div class="stat-icon">▶</div>
                     <div>
-                        <span>Videos</span>
+                        <small>Videos</small>
                         <strong id="videoCount">0</strong>
                     </div>
                 </div>
 
-                <div class="stat-card">
-                    <div class="stat-icon">✎</div>
+                <div class="stat">
+                    <div class="stat-icon">PDF</div>
                     <div>
-                        <span>Notes</span>
-                        <strong id="noteCount">0</strong>
+                        <small>Documents</small>
+                        <strong id="documentCount">0</strong>
                     </div>
                 </div>
 
             </div>
 
 
-            <!-- QUICK UPLOAD -->
-            <div class="upload-panel">
+            <!-- UPLOAD -->
 
-                <div
-                    class="drop-zone"
-                    id="dropZone"
+            <div class="upload-zone" id="dropZone">
+
+                <div class="upload-symbol">
+                    ↑
+                </div>
+
+                <h3>
+                    Drop files here
+                </h3>
+
+                <p>
+                    Upload photos, videos, PDFs and documents
+                </p>
+
+                <button
+                    class="secondary-btn"
+                    id="chooseFiles"
+                >
+                    Browse Files
+                </button>
+
+                <input
+                    type="file"
+                    id="fileInput"
+                    multiple
+                    hidden
                 >
 
-                    <div class="upload-icon">↑</div>
-
-                    <h3>Drop your files here</h3>
-
-                    <p>
-                        or choose files from your device
-                    </p>
-
-                    <button
-                        class="secondary-button"
-                        id="chooseFiles"
-                    >
-                        Choose Files
-                    </button>
-
-                    <input
-                        type="file"
-                        id="fileInput"
-                        multiple
-                        hidden
-                    >
-
-                    <small>
-                        Images · PDF · Video · Documents · Other files
-                    </small>
-
-                </div>
+                <small>
+                    Files are securely stored in your cloud vault
+                </small>
 
             </div>
 
 
             <!-- RECENT -->
-            <div class="section-heading">
+
+            <div class="section-head">
 
                 <div>
-                    <p class="eyebrow">LIBRARY</p>
-                    <h2>Recent Files</h2>
+                    <span class="eyebrow">
+                        LIBRARY
+                    </span>
+
+                    <h2>
+                        Recent Files
+                    </h2>
                 </div>
 
                 <button
-                    class="text-button"
-                    data-go="files"
+                    class="text-btn"
+                    data-page="files"
                 >
                     View all →
                 </button>
 
             </div>
 
-            <div class="file-grid" id="recentFiles">
-                <div class="empty-state">
-                    <div>◌</div>
-                    <h3>No files yet</h3>
-                    <p>Upload something to get started.</p>
-                </div>
-            </div>
+            <div
+                class="file-grid"
+                id="recentFiles"
+            ></div>
 
         </section>
 
 
-        <!-- FILES -->
-        <section class="section" id="files">
+        <!-- =================================================
+             FILES
+        ================================================= -->
 
-            <div class="section-heading large">
+        <section class="page" id="filesPage">
+
+            <div class="page-heading">
 
                 <div>
-                    <p class="eyebrow">LIBRARY</p>
-                    <h1>My Files</h1>
-                    <p>Everything you've uploaded.</p>
+                    <span class="eyebrow">
+                        CLOUD LIBRARY
+                    </span>
+
+                    <h1>
+                        My Files
+                    </h1>
+
+                    <p>
+                        Everything stored in your cloud vault.
+                    </p>
                 </div>
 
-                <button class="primary-button" id="filesUpload">
+                <button
+                    class="primary-btn"
+                    id="filesUpload"
+                >
                     + Upload
                 </button>
 
             </div>
 
 
-            <div class="filters">
+            <div class="filter-row">
 
                 <button class="filter active" data-filter="all">
                     All
@@ -279,45 +413,82 @@
             </div>
 
 
-            <div class="file-grid" id="allFiles">
-
-                <div class="empty-state">
-                    <div>◌</div>
-                    <h3>Your library is empty</h3>
-                    <p>Upload your first file.</p>
-                </div>
-
-            </div>
+            <div
+                class="file-grid"
+                id="allFiles"
+            ></div>
 
         </section>
 
 
-        <!-- NOTES -->
-        <section class="section" id="notes">
+        <!-- =================================================
+             NOTES
+        ================================================= -->
 
-            <div class="section-heading large">
+        <section class="page" id="notesPage">
+
+            <div class="page-heading">
 
                 <div>
-                    <p class="eyebrow">PERSONAL NOTES</p>
-                    <h1>Notes</h1>
-                    <p>Ideas, reminders and thoughts.</p>
+                    <span class="eyebrow">
+                        PERSONAL SPACE
+                    </span>
+
+                    <h1>
+                        Notes
+                    </h1>
+
+                    <p>
+                        Your thoughts, ideas and reminders.
+                    </p>
                 </div>
 
-                <button class="primary-button" id="newNote">
+                <button
+                    class="primary-btn"
+                    id="newNote"
+                >
                     + New Note
                 </button>
 
             </div>
 
-            <div class="notes-grid" id="notesGrid">
 
-                <div class="empty-state">
-                    <div>✎</div>
-                    <h3>No notes yet</h3>
-                    <p>Create your first note.</p>
+            <div
+                class="notes-grid"
+                id="notesGrid"
+            ></div>
+
+        </section>
+
+
+        <!-- =================================================
+             FAVORITES
+        ================================================= -->
+
+        <section class="page" id="favoritesPage">
+
+            <div class="page-heading">
+
+                <div>
+                    <span class="eyebrow">
+                        QUICK ACCESS
+                    </span>
+
+                    <h1>
+                        Favorites
+                    </h1>
+
+                    <p>
+                        Files you've marked as important.
+                    </p>
                 </div>
 
             </div>
+
+            <div
+                class="file-grid"
+                id="favoriteFiles"
+            ></div>
 
         </section>
 
@@ -326,44 +497,57 @@
 </div>
 
 
-<!-- NOTE MODAL -->
+<!-- =====================================================
+     NOTE MODAL
+===================================================== -->
+
 <div class="modal" id="noteModal">
 
     <div class="modal-card">
 
-        <div class="modal-header">
+        <div class="modal-top">
+
             <div>
-                <p class="eyebrow">NEW NOTE</p>
-                <h2>Create a Note</h2>
+                <span class="eyebrow">
+                    NEW NOTE
+                </span>
+
+                <h2>
+                    Create a Note
+                </h2>
             </div>
 
-            <button class="close-button" id="closeNote">
+            <button
+                class="close-btn"
+                id="closeNote"
+            >
                 ×
             </button>
+
         </div>
 
         <input
-            type="text"
             id="noteTitle"
+            type="text"
             placeholder="Note title"
         >
 
         <textarea
             id="noteContent"
-            placeholder="Write your thoughts..."
+            placeholder="Start writing..."
         ></textarea>
 
         <div class="modal-actions">
 
             <button
-                class="secondary-button"
+                class="secondary-btn"
                 id="cancelNote"
             >
                 Cancel
             </button>
 
             <button
-                class="primary-button"
+                class="primary-btn"
                 id="saveNote"
             >
                 Save Note
@@ -376,13 +560,16 @@
 </div>
 
 
-<!-- FILE PREVIEW MODAL -->
+<!-- =====================================================
+     PREVIEW MODAL
+===================================================== -->
+
 <div class="modal" id="previewModal">
 
     <div class="modal-card preview-card">
 
         <button
-            class="close-button"
+            class="close-btn preview-close"
             id="closePreview"
         >
             ×
@@ -395,11 +582,20 @@
 </div>
 
 
-<!-- TOAST -->
+<!-- =====================================================
+     TOAST
+===================================================== -->
+
 <div class="toast" id="toast">
-    <span id="toastMessage">Done</span>
+    <span id="toastText">
+        Done
+    </span>
 </div>
 
+
+<!-- SUPABASE -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script src="script.js"></script>
 
