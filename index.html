@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Web | File Vault</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">M</div>
+            <div>
+                <h2>My Web</h2>
+                <span>Personal Vault</span>
+            </div>
+        </div>
+
+        <nav>
+
+            <button class="nav-item active" data-section="dashboard">
+                <span>⌂</span>
+                Dashboard
+            </button>
+
+            <button class="nav-item" data-section="files">
+                <span>▣</span>
+                My Files
+            </button>
+
+            <button class="nav-item" data-section="notes">
+                <span>✎</span>
+                Notes
+            </button>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="storage-card">
+                <div class="storage-title">
+                    <span>Browser Storage</span>
+                    <span id="storageText">0 files</span>
+                </div>
+
+                <div class="storage-bar">
+                    <div id="storageProgress"></div>
+                </div>
+
+                <small>Your files are stored locally.</small>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN -->
+    <main class="main">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div>
+                <button class="mobile-menu" id="mobileMenu">☰</button>
+                <span class="page-label" id="pageLabel">Dashboard</span>
+            </div>
+
+            <div class="top-actions">
+
+                <div class="search-box">
+                    <span>⌕</span>
+                    <input
+                        type="search"
+                        id="searchInput"
+                        placeholder="Search files..."
+                    >
+                </div>
+
+                <button class="theme-button" id="themeButton">
+                    ☾
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- DASHBOARD -->
+        <section class="section active-section" id="dashboard">
+
+            <div class="hero">
+
+                <div>
+                    <p class="eyebrow">YOUR DIGITAL SPACE</p>
+
+                    <h1>
+                        Everything you need,
+                        <span>beautifully organized.</span>
+                    </h1>
+
+                    <p class="hero-description">
+                        Store your photos, videos, PDFs and notes
+                        in one elegant personal workspace.
+                    </p>
+
+                    <button class="primary-button" id="heroUpload">
+                        + Upload Files
+                    </button>
+                </div>
+
+                <div class="hero-decoration">
+                    <div class="orb orb-one"></div>
+                    <div class="orb orb-two"></div>
+                </div>
+
+            </div>
+
+
+            <!-- STATS -->
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon">▣</div>
+                    <div>
+                        <span>Total Files</span>
+                        <strong id="totalFiles">0</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">▧</div>
+                    <div>
+                        <span>Photos</span>
+                        <strong id="photoCount">0</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">▶</div>
+                    <div>
+                        <span>Videos</span>
+                        <strong id="videoCount">0</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">✎</div>
+                    <div>
+                        <span>Notes</span>
+                        <strong id="noteCount">0</strong>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- QUICK UPLOAD -->
+            <div class="upload-panel">
+
+                <div
+                    class="drop-zone"
+                    id="dropZone"
+                >
+
+                    <div class="upload-icon">↑</div>
+
+                    <h3>Drop your files here</h3>
+
+                    <p>
+                        or choose files from your device
+                    </p>
+
+                    <button
+                        class="secondary-button"
+                        id="chooseFiles"
+                    >
+                        Choose Files
+                    </button>
+
+                    <input
+                        type="file"
+                        id="fileInput"
+                        multiple
+                        hidden
+                    >
+
+                    <small>
+                        Images · PDF · Video · Documents · Other files
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- RECENT -->
+            <div class="section-heading">
+
+                <div>
+                    <p class="eyebrow">LIBRARY</p>
+                    <h2>Recent Files</h2>
+                </div>
+
+                <button
+                    class="text-button"
+                    data-go="files"
+                >
+                    View all →
+                </button>
+
+            </div>
+
+            <div class="file-grid" id="recentFiles">
+                <div class="empty-state">
+                    <div>◌</div>
+                    <h3>No files yet</h3>
+                    <p>Upload something to get started.</p>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- FILES -->
+        <section class="section" id="files">
+
+            <div class="section-heading large">
+
+                <div>
+                    <p class="eyebrow">LIBRARY</p>
+                    <h1>My Files</h1>
+                    <p>Everything you've uploaded.</p>
+                </div>
+
+                <button class="primary-button" id="filesUpload">
+                    + Upload
+                </button>
+
+            </div>
+
+
+            <div class="filters">
+
+                <button class="filter active" data-filter="all">
+                    All
+                </button>
+
+                <button class="filter" data-filter="image">
+                    Photos
+                </button>
+
+                <button class="filter" data-filter="video">
+                    Videos
+                </button>
+
+                <button class="filter" data-filter="pdf">
+                    PDFs
+                </button>
+
+                <button class="filter" data-filter="document">
+                    Documents
+                </button>
+
+                <button class="filter" data-filter="other">
+                    Other
+                </button>
+
+            </div>
+
+
+            <div class="file-grid" id="allFiles">
+
+                <div class="empty-state">
+                    <div>◌</div>
+                    <h3>Your library is empty</h3>
+                    <p>Upload your first file.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- NOTES -->
+        <section class="section" id="notes">
+
+            <div class="section-heading large">
+
+                <div>
+                    <p class="eyebrow">PERSONAL NOTES</p>
+                    <h1>Notes</h1>
+                    <p>Ideas, reminders and thoughts.</p>
+                </div>
+
+                <button class="primary-button" id="newNote">
+                    + New Note
+                </button>
+
+            </div>
+
+            <div class="notes-grid" id="notesGrid">
+
+                <div class="empty-state">
+                    <div>✎</div>
+                    <h3>No notes yet</h3>
+                    <p>Create your first note.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- NOTE MODAL -->
+<div class="modal" id="noteModal">
+
+    <div class="modal-card">
+
+        <div class="modal-header">
+            <div>
+                <p class="eyebrow">NEW NOTE</p>
+                <h2>Create a Note</h2>
+            </div>
+
+            <button class="close-button" id="closeNote">
+                ×
+            </button>
+        </div>
+
+        <input
+            type="text"
+            id="noteTitle"
+            placeholder="Note title"
+        >
+
+        <textarea
+            id="noteContent"
+            placeholder="Write your thoughts..."
+        ></textarea>
+
+        <div class="modal-actions">
+
+            <button
+                class="secondary-button"
+                id="cancelNote"
+            >
+                Cancel
+            </button>
+
+            <button
+                class="primary-button"
+                id="saveNote"
+            >
+                Save Note
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- FILE PREVIEW MODAL -->
+<div class="modal" id="previewModal">
+
+    <div class="modal-card preview-card">
+
+        <button
+            class="close-button"
+            id="closePreview"
+        >
+            ×
+        </button>
+
+        <div id="previewContent"></div>
+
+    </div>
+
+</div>
+
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+    <span id="toastMessage">Done</span>
+</div>
+
+
+<script src="script.js"></script>
+
+</body>
+</html>
