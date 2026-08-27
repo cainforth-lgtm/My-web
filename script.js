@@ -1161,32 +1161,35 @@ async function downloadFile(id) {
 ===================================================== */
 
 async function deleteFile(id) {
-
-    const file =
-        allFiles.find(
-            item => item.id === id
-        );
-
-
+    const file = allFiles.find(item => item.id === id);
     if (!file) return;
 
+    if (!confirm(`Delete "${file.name}"?`)) return;
 
-    if (
-        !confirm(
-            `Delete "${file.name}"?`
-        )
-    ) {
+    // 1. Delete from Supabase Storage
+    const { error: storageError } = await supabaseClient
+        .storage
+        .from(BUCKET)
+        .remove([file.path]);
 
+    if (storageError) {
+        showToast("Failed to delete file from storage.");
+        console.error(storageError);
         return;
-
     }
 
+    // 2. Delete from Database Table
+    const { error: dbError } = await supabaseClient
+        .from("files")
+        .delete()
+        .eq("id", id);
 
-    const {
-        error: storageError
-    } =
-        await supabaseClient
-            .storage
-            .from(BUCKET)
-            .remove([
-       
+    if (dbError) {
+        showToast("Failed to delete record from database.");
+        console.error(dbError);
+        return;
+    }
+
+    showToast("File deleted successfully.");
+    await loadFiles();
+}
