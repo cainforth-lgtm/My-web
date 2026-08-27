@@ -1,374 +1,847 @@
 /* =====================================================
-   MY WEB - PERSONAL FILE VAULT
-   ===================================================== */
+   MY WEB — VERSION 2
+   SUPABASE CLOUD VAULT
+===================================================== */
 
 
-/* DATABASE */
-const SUPABASE_URL = "PASTE_YOUR_PROJECT_URL_HERE";
-const SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+/* =====================================================
+   SUPABASE CONFIGURATION
+===================================================== */
 
-const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
-let db;
+const SUPABASE_URL =
+    "PASTE_YOUR_PROJECT_URL_HERE";
 
-const request = indexedDB.open("MyWebVault", 1);
-
-request.onupgradeneeded = function(event) {
-
-    db = event.target.result;
-
-    if (!db.objectStoreNames.contains("files")) {
-        db.createObjectStore("files", {
-            keyPath: "id",
-            autoIncrement: true
-        });
-    }
-
-    if (!db.objectStoreNames.contains("notes")) {
-        db.createObjectStore("notes", {
-            keyPath: "id",
-            autoIncrement: true
-        });
-    }
-};
-
-request.onsuccess = function(event) {
-
-    db = event.target.result;
-
-    renderFiles();
-    renderNotes();
-    updateStats();
-};
-
-request.onerror = function() {
-    showToast("Storage could not be opened.");
-};
+const SUPABASE_KEY =
+    "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
 
 
-/* NAVIGATION */
-
-const navItems = document.querySelectorAll(".nav-item");
-const sections = document.querySelectorAll(".section");
-const pageLabel = document.getElementById("pageLabel");
-
-navItems.forEach(item => {
-
-    item.addEventListener("click", () => {
-
-        const sectionName = item.dataset.section;
-
-        showSection(sectionName);
-
-    });
-
-});
-
-
-function showSection(name) {
-
-    sections.forEach(section => {
-        section.classList.remove("active-section");
-    });
-
-    navItems.forEach(item => {
-        item.classList.remove("active");
-    });
-
-    document.getElementById(name).classList.add("active-section");
-
-    const selected = document.querySelector(
-        `[data-section="${name}"]`
+const supabaseClient =
+    window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
     );
 
-    if (selected) {
-        selected.classList.add("active");
+
+const BUCKET = "files";
+
+
+/* =====================================================
+   STATE
+===================================================== */
+
+let currentUser = null;
+
+let allFiles = [];
+
+let currentFilter = "all";
+
+let signupMode = false;
+
+
+/* =====================================================
+   ELEMENTS
+===================================================== */
+
+const authScreen =
+    document.getElementById("authScreen");
+
+const app =
+    document.getElementById("app");
+
+const authForm =
+    document.getElementById("authForm");
+
+const authTitle =
+    document.getElementById("authTitle");
+
+const authSubtitle =
+    document.getElementById("authSubtitle");
+
+const authButtonText =
+    document.getElementById("authButtonText");
+
+const authSwitch =
+    document.getElementById("authSwitch");
+
+
+/* =====================================================
+   START
+===================================================== */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    initialize
+);
+
+
+async function initialize() {
+
+    const {
+        data
+    } = await supabaseClient
+        .auth
+        .getSession();
+
+    if (data.session) {
+
+        currentUser =
+            data.session.user;
+
+        showApp();
+
+    } else {
+
+        showAuth();
+
     }
 
-    pageLabel.textContent =
-        name.charAt(0).toUpperCase() + name.slice(1);
+
+    supabaseClient
+        .auth
+        .onAuthStateChange(
+            async (event, session) => {
+
+                if (session) {
+
+                    currentUser =
+                        session.user;
+
+                    showApp();
+
+                } else {
+
+                    currentUser = null;
+
+                    showAuth();
+
+                }
+
+            }
+        );
+
+}
+
+
+/* =====================================================
+   AUTH
+===================================================== */
+
+authForm.addEventListener(
+    "submit",
+    async event => {
+
+        event.preventDefault();
+
+        const email =
+            document.getElementById("email")
+                .value
+                .trim();
+
+        const password =
+            document.getElementById("password")
+                .value;
+
+
+        if (signupMode) {
+
+            const {
+                error
+            } =
+                await supabaseClient
+                    .auth
+                    .signUp({
+                        email,
+                        password
+                    });
+
+
+            if (error) {
+
+                showToast(error.message);
+
+                return;
+
+            }
+
+
+            showToast(
+                "Account created. Check your email if verification is enabled."
+            );
+
+        } else {
+
+            const {
+                data,
+                error
+            } =
+                await supabaseClient
+                    .auth
+                    .signInWithPassword({
+                        email,
+                        password
+                    });
+
+
+            if (error) {
+
+                showToast(error.message);
+
+                return;
+
+            }
+
+
+            currentUser =
+                data.user;
+
+            showApp();
+
+        }
+
+    }
+);
+
+
+/* AUTH MODE SWITCH */
+
+authSwitch.addEventListener(
+    "click",
+    () => {
+
+        signupMode =
+            !signupMode;
+
+
+        if (signupMode) {
+
+            authTitle.textContent =
+                "Create your vault.";
+
+            authSubtitle.textContent =
+                "Create an account and access your files anywhere.";
+
+            authButtonText.textContent =
+                "Create Account";
+
+            authSwitch.innerHTML =
+                "Already have an account? <b>Sign In</b>";
+
+        } else {
+
+            authTitle.textContent =
+                "Welcome back.";
+
+            authSubtitle.textContent =
+                "Sign in to access your files from anywhere.";
+
+            authButtonText.textContent =
+                "Sign In";
+
+            authSwitch.innerHTML =
+                "Don't have an account? <b>Create one</b>";
+
+        }
+
+    }
+);
+
+
+/* LOGOUT */
+
+document.getElementById("logoutBtn")
+    .addEventListener(
+        "click",
+        async () => {
+
+            await supabaseClient
+                .auth
+                .signOut();
+
+        }
+    );
+
+
+/* =====================================================
+   SHOW / HIDE APP
+===================================================== */
+
+function showAuth() {
+
+    authScreen.classList.remove("hidden");
+
+    app.classList.add("hidden");
+
+}
+
+
+async function showApp() {
+
+    authScreen.classList.add("hidden");
+
+    app.classList.remove("hidden");
+
+
+    if (!currentUser) {
+
+        const {
+            data
+        } =
+            await supabaseClient
+                .auth
+                .getUser();
+
+        currentUser =
+            data.user;
+
+    }
+
+
+    updateUserDisplay();
+
+    await loadFiles();
+
+    await loadNotes();
+
+}
+
+
+/* USER */
+
+function updateUserDisplay() {
+
+    if (!currentUser) return;
+
+    const email =
+        currentUser.email || "User";
+
+    document.getElementById(
+        "userEmail"
+    ).textContent = email;
+
+    document.getElementById(
+        "avatar"
+    ).textContent =
+        email.charAt(0).toUpperCase();
+
+}
+
+
+/* =====================================================
+   NAVIGATION
+===================================================== */
+
+document.querySelectorAll(".nav-btn")
+    .forEach(button => {
+
+        button.addEventListener(
+            "click",
+            () => {
+
+                openPage(
+                    button.dataset.page
+                );
+
+                closeMobileMenu();
+
+            }
+        );
+
+    });
+
+
+document.querySelectorAll("[data-page]")
+    .forEach(button => {
+
+        if (
+            button.classList.contains("nav-btn")
+        ) return;
+
+
+        button.addEventListener(
+            "click",
+            () => {
+
+                openPage(
+                    button.dataset.page
+                );
+
+            }
+        );
+
+    });
+
+
+function openPage(page) {
+
+    document.querySelectorAll(".page")
+        .forEach(section => {
+
+            section.classList.remove("active");
+
+        });
+
+
+    const target =
+        document.getElementById(
+            page + "Page"
+        );
+
+
+    if (target) {
+
+        target.classList.add("active");
+
+    }
+
+
+    document.querySelectorAll(".nav-btn")
+        .forEach(button => {
+
+            button.classList.toggle(
+                "active",
+                button.dataset.page === page
+            );
+
+        });
+
+
+    const names = {
+
+        dashboard: "Dashboard",
+
+        files: "My Files",
+
+        notes: "Notes",
+
+        favorites: "Favorites"
+
+    };
+
+
+    document.getElementById(
+        "pageTitle"
+    ).textContent =
+        names[page] || "Dashboard";
+
+
+    if (page === "favorites") {
+
+        renderFavorites();
+
+    }
 
 }
 
 
 /* MOBILE MENU */
 
-document.getElementById("mobileMenu")
-    .addEventListener("click", () => {
+document.getElementById("menuBtn")
+    .addEventListener(
+        "click",
+        () => {
 
-        document.querySelector(".sidebar")
-            .classList.toggle("open");
+            document
+                .getElementById("sidebar")
+                .classList.toggle("open");
 
-    });
-
-
-/* FILE UPLOAD */
-
-const fileInput = document.getElementById("fileInput");
-const chooseFiles = document.getElementById("chooseFiles");
-const heroUpload = document.getElementById("heroUpload");
-const filesUpload = document.getElementById("filesUpload");
-
-chooseFiles.onclick = () => fileInput.click();
-heroUpload.onclick = () => fileInput.click();
-filesUpload.onclick = () => fileInput.click();
+        }
+    );
 
 
-fileInput.addEventListener("change", () => {
+function closeMobileMenu() {
 
-    uploadFiles(fileInput.files);
+    document
+        .getElementById("sidebar")
+        .classList.remove("open");
 
-    fileInput.value = "";
+}
 
-});
+
+/* =====================================================
+   FILE UPLOAD
+===================================================== */
+
+const fileInput =
+    document.getElementById("fileInput");
+
+document.getElementById("chooseFiles")
+    .addEventListener(
+        "click",
+        () => fileInput.click()
+    );
+
+
+document.getElementById("dashboardUpload")
+    .addEventListener(
+        "click",
+        () => fileInput.click()
+    );
+
+
+document.getElementById("filesUpload")
+    .addEventListener(
+        "click",
+        () => fileInput.click()
+    );
+
+
+fileInput.addEventListener(
+    "change",
+    event => {
+
+        uploadFiles(
+            event.target.files
+        );
+
+        event.target.value = "";
+
+    }
+);
 
 
 /* DRAG & DROP */
 
-const dropZone = document.getElementById("dropZone");
-
-dropZone.addEventListener("dragover", event => {
-
-    event.preventDefault();
-
-    dropZone.classList.add("dragging");
-
-});
+const dropZone =
+    document.getElementById("dropZone");
 
 
-dropZone.addEventListener("dragleave", () => {
+dropZone.addEventListener(
+    "dragover",
+    event => {
 
-    dropZone.classList.remove("dragging");
+        event.preventDefault();
 
-});
-
-
-dropZone.addEventListener("drop", event => {
-
-    event.preventDefault();
-
-    dropZone.classList.remove("dragging");
-
-    uploadFiles(event.dataTransfer.files);
-
-});
-
-
-/* SAVE FILES */
-
-function uploadFiles(files) {
-
-    if (!files || files.length === 0) return;
-
-    const transaction =
-        db.transaction(["files"], "readwrite");
-
-    const store =
-        transaction.objectStore("files");
-
-    Array.from(files).forEach(file => {
-
-        const fileData = {
-
-            name: file.name,
-
-            type: file.type,
-
-            size: file.size,
-
-            date: new Date().toISOString(),
-
-            blob: file
-
-        };
-
-        store.add(fileData);
-
-    });
-
-    transaction.oncomplete = () => {
-
-        showToast(
-            `${files.length} file${files.length > 1 ? "s" : ""} uploaded`
+        dropZone.classList.add(
+            "dragging"
         );
 
-        renderFiles();
-        updateStats();
-
-    };
-
-}
+    }
+);
 
 
-/* FILE CATEGORY */
+dropZone.addEventListener(
+    "dragleave",
+    () => {
 
-function getCategory(type, name = "") {
+        dropZone.classList.remove(
+            "dragging"
+        );
 
-    const extension =
-        name.split(".").pop().toLowerCase();
+    }
+);
 
-    if (type.startsWith("image/")) return "image";
 
-    if (type.startsWith("video/")) return "video";
+dropZone.addEventListener(
+    "drop",
+    event => {
 
-    if (
-        type === "application/pdf" ||
-        extension === "pdf"
-    ) {
-        return "pdf";
+        event.preventDefault();
+
+        dropZone.classList.remove(
+            "dragging"
+        );
+
+        uploadFiles(
+            event.dataTransfer.files
+        );
+
+    }
+);
+
+
+/* UPLOAD */
+
+async function uploadFiles(fileList) {
+
+    if (!currentUser) {
+
+        showToast(
+            "Please sign in first."
+        );
+
+        return;
+
     }
 
-    if (
-        type.includes("word") ||
-        type.includes("document") ||
-        ["doc", "docx", "txt", "rtf"].includes(extension)
-    ) {
-        return "document";
+
+    if (!fileList.length) return;
+
+
+    for (const file of fileList) {
+
+        try {
+
+            showToast(
+                "Uploading " + file.name + "..."
+            );
+
+
+            const category =
+                getCategory(
+                    file.type,
+                    file.name
+                );
+
+
+            const safeName =
+                sanitizeFileName(
+                    file.name
+                );
+
+
+            const path =
+                `${currentUser.id}/${category}/${Date.now()}-${safeName}`;
+
+
+            const {
+                error: uploadError
+            } =
+                await supabaseClient
+                    .storage
+                    .from(BUCKET)
+                    .upload(
+                        path,
+                        file,
+                        {
+                            cacheControl: "3600",
+                            upsert: false
+                        }
+                    );
+
+
+            if (uploadError) {
+
+                console.error(
+                    uploadError
+                );
+
+                showToast(
+                    "Upload failed: " +
+                    uploadError.message
+                );
+
+                continue;
+
+            }
+
+
+            const {
+                error: databaseError
+            } =
+                await supabaseClient
+                    .from("files")
+                    .insert({
+
+                        user_id:
+                            currentUser.id,
+
+                        name:
+                            file.name,
+
+                        path,
+
+                        mime_type:
+                            file.type,
+
+                        size:
+                            file.size,
+
+                        category,
+
+                        favorite:
+                            false
+
+                    });
+
+
+            if (databaseError) {
+
+                console.error(
+                    databaseError
+                );
+
+                await supabaseClient
+                    .storage
+                    .from(BUCKET)
+                    .remove([path]);
+
+                showToast(
+                    "Could not save file information."
+                );
+
+                continue;
+
+            }
+
+        } catch (error) {
+
+            console.error(error);
+
+            showToast(
+                "Something went wrong."
+            );
+
+        }
+
     }
 
-    return "other";
-}
 
+    await loadFiles();
 
-/* FILE ICON */
-
-function getFileIcon(category) {
-
-    const icons = {
-
-        image: "▧",
-
-        video: "▶",
-
-        pdf: "PDF",
-
-        document: "DOC",
-
-        other: "FILE"
-
-    };
-
-    return icons[category] || "FILE";
-}
-
-
-/* FORMAT SIZE */
-
-function formatSize(bytes) {
-
-    if (bytes === 0) return "0 B";
-
-    const units = [
-        "B",
-        "KB",
-        "MB",
-        "GB"
-    ];
-
-    const i =
-        Math.floor(Math.log(bytes) / Math.log(1024));
-
-    return (
-        (bytes / Math.pow(1024, i)).toFixed(1)
-        + " "
-        + units[i]
+    showToast(
+        "Upload complete."
     );
 
 }
 
 
-/* GET FILES */
+/* =====================================================
+   FILE DATABASE
+===================================================== */
 
-function getFiles(callback) {
+async function loadFiles() {
 
-    const transaction =
-        db.transaction(["files"], "readonly");
+    if (!currentUser) return;
 
-    const store =
-        transaction.objectStore("files");
 
-    const request =
-        store.getAll();
+    const {
+        data,
+        error
+    } =
+        await supabaseClient
+            .from("files")
+            .select("*")
+            .eq(
+                "user_id",
+                currentUser.id
+            )
+            .order(
+                "created_at",
+                {
+                    ascending: false
+                }
+            );
 
-    request.onsuccess = () => {
 
-        callback(request.result.reverse());
+    if (error) {
 
-    };
+        console.error(error);
+
+        showToast(
+            "Could not load files."
+        );
+
+        return;
+
+    }
+
+
+    allFiles =
+        data || [];
+
+
+    renderFiles();
+
+    updateStats();
 
 }
 
 
-/* RENDER FILES */
-
-let currentFilter = "all";
+/* =====================================================
+   FILE RENDERING
+===================================================== */
 
 function renderFiles() {
 
-    if (!db) return;
+    const search =
+        document.getElementById(
+            "search"
+        ).value
+        .toLowerCase()
+        .trim();
 
-    getFiles(files => {
 
-        const recent =
-            document.getElementById("recentFiles");
+    let filtered =
+        allFiles.filter(file => {
 
-        const all =
-            document.getElementById("allFiles");
-
-        const search =
-            document.getElementById("searchInput")
-                .value
-                .toLowerCase();
-
-        const filtered =
-            files.filter(file => {
-
-                const category =
-                    getCategory(file.type, file.name);
-
-                const matchesFilter =
-                    currentFilter === "all" ||
-                    category === currentFilter;
-
-                const matchesSearch =
+            const category =
+                getCategory(
+                    file.mime_type,
                     file.name
-                        .toLowerCase()
-                        .includes(search);
-
-                return matchesFilter && matchesSearch;
-
-            });
+                );
 
 
-        if (filtered.length === 0) {
-
-            all.innerHTML = emptyFiles();
-
-        } else {
-
-            all.innerHTML =
-                filtered.map(fileCard).join("");
-
-        }
+            const filterMatch =
+                currentFilter === "all" ||
+                category === currentFilter;
 
 
-        const recentFiles =
-            files.slice(0, 6);
+            const searchMatch =
+                file.name
+                    .toLowerCase()
+                    .includes(search);
 
-        if (recentFiles.length === 0) {
 
-            recent.innerHTML = emptyFiles();
+            return (
+                filterMatch &&
+                searchMatch
+            );
 
-        } else {
+        });
 
-            recent.innerHTML =
-                recentFiles.map(fileCard).join("");
 
-        }
+    const all =
+        document.getElementById(
+            "allFiles"
+        );
 
-    });
+
+    const recent =
+        document.getElementById(
+            "recentFiles"
+        );
+
+
+    if (!filtered.length) {
+
+        all.innerHTML =
+            emptyState(
+                "▣",
+                "No files found",
+                "Upload something to your cloud vault."
+            );
+
+    } else {
+
+        all.innerHTML =
+            filtered
+                .map(fileCard)
+                .join("");
+
+    }
+
+
+    const recentFiles =
+        allFiles.slice(0,6);
+
+
+    if (!recentFiles.length) {
+
+        recent.innerHTML =
+            emptyState(
+                "◌",
+                "Your library is empty",
+                "Upload your first file."
+            );
+
+    } else {
+
+        recent.innerHTML =
+            recentFiles
+                .map(fileCard)
+                .join("");
+
+    }
 
 }
 
@@ -378,40 +851,42 @@ function renderFiles() {
 function fileCard(file) {
 
     const category =
-        getCategory(file.type, file.name);
+        getCategory(
+            file.mime_type,
+            file.name
+        );
 
-    const url =
-        URL.createObjectURL(file.blob);
 
     let preview = `
-        <div class="file-type">
-            ${getFileIcon(category)}
+        <div class="file-icon">
+            ${fileIcon(category)}
         </div>
     `;
 
 
+    /*
+       We use a placeholder here.
+       A signed URL is generated after clicking View.
+    */
+
     if (category === "image") {
 
         preview = `
-            <img
-                src="${url}"
-                alt="${escapeHTML(file.name)}"
+            <div
+                class="file-icon"
+                data-preview-id="${file.id}"
             >
+                ▧
+            </div>
         `;
 
     }
 
 
-    if (category === "video") {
-
-        preview = `
-            <video
-                src="${url}"
-                muted
-            ></video>
-        `;
-
-    }
+    const favorite =
+        file.favorite
+            ? "active"
+            : "";
 
 
     return `
@@ -419,8 +894,19 @@ function fileCard(file) {
         <article class="file-card">
 
             <div class="file-preview">
+
                 ${preview}
+
+                <button
+                    class="favorite-btn ${favorite}"
+                    onclick="toggleFavorite('${file.id}', ${!file.favorite})"
+                    title="Favorite"
+                >
+                    ${file.favorite ? "★" : "☆"}
+                </button>
+
             </div>
+
 
             <div class="file-info">
 
@@ -439,27 +925,28 @@ function fileCard(file) {
 
                 </div>
 
+
                 <div class="file-actions">
 
                     <button
-                        class="small-button"
-                        onclick="previewFile(${file.id})"
+                        class="small-btn"
+                        onclick="previewFile('${file.id}')"
                     >
                         View
                     </button>
 
                     <button
-                        class="small-button"
-                        onclick="downloadFile(${file.id})"
+                        class="small-btn"
+                        onclick="downloadFile('${file.id}')"
                     >
-                        Download
+                        ↓
                     </button>
 
                     <button
-                        class="small-button delete"
-                        onclick="deleteFile(${file.id})"
+                        class="small-btn delete"
+                        onclick="deleteFile('${file.id}')"
                     >
-                        Delete
+                        ×
                     </button>
 
                 </div>
@@ -467,567 +954,239 @@ function fileCard(file) {
             </div>
 
         </article>
-    `;
-}
-
-
-/* EMPTY FILES */
-
-function emptyFiles() {
-
-    return `
-
-        <div class="empty-state">
-
-            <div>◌</div>
-
-            <h3>No files found</h3>
-
-            <p>
-                Upload something to your library.
-            </p>
-
-        </div>
 
     `;
 
 }
 
 
-/* PREVIEW */
-
-function previewFile(id) {
-
-    const transaction =
-        db.transaction(["files"], "readonly");
-
-    const store =
-        transaction.objectStore("files");
-
-    const request =
-        store.get(id);
-
-    request.onsuccess = () => {
-
-        const file = request.result;
-
-        if (!file) return;
-
-        const url =
-            URL.createObjectURL(file.blob);
-
-        const category =
-            getCategory(file.type, file.name);
-
-        let content = "";
-
-        if (category === "image") {
-
-            content = `
-                <img
-                    src="${url}"
-                    alt="${escapeHTML(file.name)}"
-                >
-            `;
-
-        }
-
-        else if (category === "video") {
-
-            content = `
-                <video
-                    src="${url}"
-                    controls
-                    autoplay
-                ></video>
-            `;
-
-        }
-
-        else if (category === "pdf") {
-
-            content = `
-                <iframe
-                    src="${url}"
-                    title="PDF preview"
-                ></iframe>
-            `;
-
-        }
-
-        else {
-
-            content = `
-
-                <div class="empty-state">
-
-                    <div>${getFileIcon(category)}</div>
-
-                    <h3>
-                        ${escapeHTML(file.name)}
-                    </h3>
-
-                    <p>
-                        Preview is not available for
-                        this file type.
-                    </p>
-
-                    <br>
-
-                    <button
-                        class="primary-button"
-                        onclick="downloadFile(${file.id})"
-                    >
-                        Download File
-                    </button>
-
-                </div>
-
-            `;
-
-        }
-
-        document.getElementById("previewContent")
-            .innerHTML = content;
-
-        document.getElementById("previewModal")
-            .classList.add("show");
-
-    };
-
-}
-
-
-/* DOWNLOAD */
-
-function downloadFile(id) {
-
-    const transaction =
-        db.transaction(["files"], "readonly");
-
-    const store =
-        transaction.objectStore("files");
-
-    const request =
-        store.get(id);
-
-    request.onsuccess = () => {
-
-        const file = request.result;
-
-        const url =
-            URL.createObjectURL(file.blob);
-
-        const link =
-            document.createElement("a");
-
-        link.href = url;
-
-        link.download = file.name;
-
-        document.body.appendChild(link);
-
-        link.click();
-
-        link.remove();
-
-        URL.revokeObjectURL(url);
-
-    };
-
-}
-
-
-/* DELETE FILE */
-
-function deleteFile(id) {
-
-    if (!confirm("Delete this file?")) return;
-
-    const transaction =
-        db.transaction(["files"], "readwrite");
-
-    transaction.objectStore("files")
-        .delete(id);
-
-    transaction.oncomplete = () => {
-
-        showToast("File deleted");
-
-        renderFiles();
-        updateStats();
-
-    };
-
-}
-
-
-/* FILTERS */
-
-document.querySelectorAll(".filter")
-    .forEach(button => {
-
-        button.addEventListener("click", () => {
-
-            document.querySelectorAll(".filter")
-                .forEach(btn =>
-                    btn.classList.remove("active")
-                );
-
-            button.classList.add("active");
-
-            currentFilter =
-                button.dataset.filter;
-
-            renderFiles();
-
-        });
-
-    });
-
-
-/* SEARCH */
-
-document.getElementById("searchInput")
-    .addEventListener("input", () => {
-
-        renderFiles();
-
-    });
-
-
-/* NOTES */
-
-document.getElementById("newNote")
-    .addEventListener("click", openNoteModal);
-
-
-document.getElementById("closeNote")
-    .addEventListener("click", closeNoteModal);
-
-
-document.getElementById("cancelNote")
-    .addEventListener("click", closeNoteModal);
-
-
-function openNoteModal() {
-
-    document.getElementById("noteTitle").value = "";
-
-    document.getElementById("noteContent").value = "";
-
-    document.getElementById("noteModal")
-        .classList.add("show");
-
-}
-
-
-function closeNoteModal() {
-
-    document.getElementById("noteModal")
-        .classList.remove("show");
-
-}
-
-
-/* SAVE NOTE */
-
-document.getElementById("saveNote")
-    .addEventListener("click", () => {
-
-        const title =
-            document.getElementById("noteTitle")
-                .value
-                .trim();
-
-        const content =
-            document.getElementById("noteContent")
-                .value
-                .trim();
-
-        if (!title || !content) {
-
-            showToast("Please enter a title and note.");
-
-            return;
-
-        }
-
-
-        const transaction =
-            db.transaction(["notes"], "readwrite");
-
-        transaction.objectStore("notes").add({
-
-            title,
-
-            content,
-
-            date: new Date().toISOString()
-
-        });
-
-
-        transaction.oncomplete = () => {
-
-            closeNoteModal();
-
-            renderNotes();
-
-            updateStats();
-
-            showToast("Note saved.");
-
-        };
-
-    });
-
-
-/* GET NOTES */
-
-function renderNotes() {
-
-    if (!db) return;
-
-    const transaction =
-        db.transaction(["notes"], "readonly");
-
-    const store =
-        transaction.objectStore("notes");
-
-    const request =
-        store.getAll();
-
-    request.onsuccess = () => {
-
-        const notes =
-            request.result.reverse();
-
-        const container =
-            document.getElementById("notesGrid");
-
-        if (notes.length === 0) {
-
-            container.innerHTML = `
-
-                <div class="empty-state">
-
-                    <div>✎</div>
-
-                    <h3>No notes yet</h3>
-
-                    <p>
-                        Create your first note.
-                    </p>
-
-                </div>
-
-            `;
-
-            return;
-
-        }
-
-
-        container.innerHTML =
-            notes.map(note => `
-
-                <article class="note-card">
-
-                    <button
-                        class="note-delete"
-                        onclick="deleteNote(${note.id})"
-                    >
-                        ×
-                    </button>
-
-                    <h3>
-                        ${escapeHTML(note.title)}
-                    </h3>
-
-                    <p>
-                        ${escapeHTML(note.content)}
-                    </p>
-
-                    <div class="note-date">
-                        ${new Date(note.date)
-                            .toLocaleDateString()}
-                    </div>
-
-                </article>
-
-            `).join("");
-
-    };
-
-}
-
-
-/* DELETE NOTE */
-
-function deleteNote(id) {
-
-    if (!confirm("Delete this note?")) return;
-
-    const transaction =
-        db.transaction(["notes"], "readwrite");
-
-    transaction.objectStore("notes")
-        .delete(id);
-
-    transaction.oncomplete = () => {
-
-        renderNotes();
-
-        updateStats();
-
-        showToast("Note deleted.");
-
-    };
-
-}
-
-
-/* STATISTICS */
-
-function updateStats() {
-
-    if (!db) return;
-
-    getFiles(files => {
-
-        const photos =
-            files.filter(f =>
-                getCategory(f.type, f.name) === "image"
-            ).length;
-
-        const videos =
-            files.filter(f =>
-                getCategory(f.type, f.name) === "video"
-            ).length;
-
-        document.getElementById("totalFiles")
-            .textContent = files.length;
-
-        document.getElementById("photoCount")
-            .textContent = photos;
-
-        document.getElementById("videoCount")
-            .textContent = videos;
-
-        document.getElementById("storageText")
-            .textContent =
-            `${files.length} file${files.length !== 1 ? "s" : ""}`;
-
-        const totalSize =
-            files.reduce(
-                (sum,file) => sum + file.size,
-                0
-            );
-
-        const progress =
-            Math.min(
-                (totalSize / (500 * 1024 * 1024)) * 100,
-                100
-            );
-
-        document.getElementById("storageProgress")
-            .style.width = progress + "%";
-
-    });
-
-
-    const transaction =
-        db.transaction(["notes"], "readonly");
-
-    const request =
-        transaction.objectStore("notes")
-            .count();
-
-    request.onsuccess = () => {
-
-        document.getElementById("noteCount")
-            .textContent = request.result;
-
-    };
-
-}
-
-
-/* CLOSE PREVIEW */
-
-document.getElementById("closePreview")
-    .addEventListener("click", () => {
-
-        document.getElementById("previewModal")
-            .classList.remove("show");
-
-        document.getElementById("previewContent")
-            .innerHTML = "";
-
-    });
-
-
-/* VIEW ALL */
-
-document.querySelectorAll("[data-go]")
-    .forEach(button => {
-
-        button.addEventListener("click", () => {
-
-            showSection(button.dataset.go);
-
-        });
-
-    });
-
-
-/* THEME BUTTON */
-
-document.getElementById("themeButton")
-    .addEventListener("click", () => {
-
-        document.body.classList.toggle("light-mode");
-
-        showToast(
-            document.body.classList.contains("light-mode")
-                ? "Light mode"
-                : "Dark mode"
+/* =====================================================
+   FILE PREVIEW
+===================================================== */
+
+async function previewFile(id) {
+
+    const file =
+        allFiles.find(
+            item => item.id === id
         );
 
-    });
+
+    if (!file) return;
 
 
-/* TOAST */
+    const {
+        data,
+        error
+    } =
+        await supabaseClient
+            .storage
+            .from(BUCKET)
+            .createSignedUrl(
+                file.path,
+                3600
+            );
 
-function showToast(message) {
 
-    const toast =
-        document.getElementById("toast");
+    if (error) {
 
-    document.getElementById("toastMessage")
-        .textContent = message;
+        showToast(
+            "Could not open file."
+        );
 
-    toast.classList.add("show");
+        return;
 
-    setTimeout(() => {
+    }
 
-        toast.classList.remove("show");
 
-    }, 2500);
+    const url =
+        data.signedUrl;
+
+
+    const category =
+        getCategory(
+            file.mime_type,
+            file.name
+        );
+
+
+    let content = "";
+
+
+    if (category === "image") {
+
+        content = `
+            <img
+                src="${url}"
+                alt="${escapeHTML(file.name)}"
+            >
+        `;
+
+    }
+
+    else if (category === "video") {
+
+        content = `
+            <video
+                src="${url}"
+                controls
+                autoplay
+            ></video>
+        `;
+
+    }
+
+    else if (category === "pdf") {
+
+        content = `
+            <iframe
+                src="${url}"
+                title="PDF Preview"
+            ></iframe>
+        `;
+
+    }
+
+    else {
+
+        content = `
+
+            <div class="empty">
+
+                <div class="empty-icon">
+                    ${fileIcon(category)}
+                </div>
+
+                <h3>
+                    ${escapeHTML(file.name)}
+                </h3>
+
+                <p>
+                    This file type cannot be previewed here.
+                </p>
+
+                <br>
+
+                <button
+                    class="primary-btn"
+                    onclick="downloadFile('${file.id}')"
+                >
+                    Download File
+                </button>
+
+            </div>
+
+        `;
+
+    }
+
+
+    document.getElementById(
+        "previewContent"
+    ).innerHTML = content;
+
+
+    document.getElementById(
+        "previewModal"
+    ).classList.add("show");
 
 }
 
 
-/* SECURITY */
+/* =====================================================
+   DOWNLOAD
+===================================================== */
 
-function escapeHTML(value) {
+async function downloadFile(id) {
 
-    return String(value)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
+    const file =
+        allFiles.find(
+            item => item.id === id
+        );
+
+
+    if (!file) return;
+
+
+    const {
+        data,
+        error
+    } =
+        await supabaseClient
+            .storage
+            .from(BUCKET)
+            .download(
+                file.path
+            );
+
+
+    if (error) {
+
+        showToast(
+            "Download failed."
+        );
+
+        return;
+
+    }
+
+
+    const url =
+        URL.createObjectURL(data);
+
+
+    const link =
+        document.createElement("a");
+
+
+    link.href = url;
+
+    link.download = file.name;
+
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+
+    URL.revokeObjectURL(url);
 
 }
+
+
+/* =====================================================
+   DELETE
+===================================================== */
+
+async function deleteFile(id) {
+
+    const file =
+        allFiles.find(
+            item => item.id === id
+        );
+
+
+    if (!file) return;
+
+
+    if (
+        !confirm(
+            `Delete "${file.name}"?`
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    const {
+        error: storageError
+    } =
+        await supabaseClient
+            .storage
+            .from(BUCKET)
+            .remove([
+       
