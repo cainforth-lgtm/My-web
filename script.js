@@ -1540,6 +1540,7 @@ function renderFiles() {
                     .join("");
 
         }
+       loadImagePreviews();
 
     }
 
@@ -1571,6 +1572,54 @@ function renderFiles() {
     }
 
 }
+async function loadImagePreviews() {
+
+    const images =
+        document.querySelectorAll(
+            ".file-image-preview"
+        );
+
+    for (const img of images) {
+
+        const fileId =
+            img.dataset.previewId;
+
+        const file =
+            allFiles.find(
+                item => item.id === fileId
+            );
+
+        if (!file) continue;
+
+        const {
+            data,
+            error
+        } =
+            await supabaseClient
+                .storage
+                .from(BUCKET)
+                .createSignedUrl(
+                    file.path,
+                    3600
+                );
+
+        if (error) {
+
+            console.error(
+                "Image preview error:",
+                error
+            );
+
+            continue;
+
+        }
+
+        img.src =
+            data.signedUrl;
+
+    }
+
+}
 
 
 /* =====================================================
@@ -1597,20 +1646,19 @@ function fileCard(file) {
     `;
 
 
-    if (
-        category === "image"
-    ) {
+    if (category === "image") {
 
-        preview = `
-
-            <div
-                class="file-icon"
+    preview = `
+        <div class="file-icon image-preview-wrapper">
+            <img
+                class="file-image-preview"
                 data-preview-id="${file.id}"
+                src=""
+                alt="${escapeHTML(file.name)}"
+                loading="lazy"
             >
-                ▧
-            </div>
-
-        `;
+        </div>
+    `;
 
     }
 
