@@ -9,10 +9,10 @@
 ===================================================== */
 
 const SUPABASE_URL =
-    "PASTE_YOUR_PROJECT_URL_HERE";
+    "https://eeoawucsyuphrndzirod.supabase.co/rest/v1/";
 
 const SUPABASE_KEY =
-    "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+    "sb_publishable_jyHBawFVH48LWlTdGrfJ7Q_vNHIXD08";
 
 
 const supabaseClient =
