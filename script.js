@@ -293,62 +293,49 @@ function setupAuth() {
 
 /* CREATE ACCOUNT */
 
-async function createAccount(
-    email,
-    password
-) {
+async function createAccount(email, password) {
 
     const {
         data,
         error
-    } =
-        await supabaseClient
-            .auth
-            .signUp({
-
-                email: email,
-
-                password: password
-
-            });
-
+    } = await supabaseClient
+        .auth
+        .signUp({
+            email: email,
+            password: password
+        });
 
     if (error) {
 
-        console.error(
-            "SIGNUP ERROR:",
-            error
-        );
+        console.error("SIGNUP ERROR:", error);
 
-        showToast(
-            error.message
-        );
+        showToast(error.message);
 
         return;
-
     }
 
-
-    console.log(
-        "SIGNUP RESULT:",
-        data
-    );
-
+    console.log("SIGNUP RESULT:", data);
 
     /*
-       If email confirmation is enabled,
-       Supabase creates the account but waits
-       for the user to verify their email.
+       If Supabase requires email confirmation,
+       show the dedicated confirmation screen.
     */
 
-    if (
-        data &&
-        data.user &&
-        data.session
-    ) {
+    if (data && data.user && !data.session) {
 
-        currentUser =
-            data.user;
+        showEmailConfirmationScreen(email);
+
+        return;
+    }
+
+    /*
+       If email confirmation is disabled,
+       the user will already have a session.
+    */
+
+    if (data && data.user && data.session) {
+
+        currentUser = data.user;
 
         showToast(
             "Account created successfully!"
@@ -356,16 +343,258 @@ async function createAccount(
 
         await showApp();
 
-    } else {
+        return;
+    }
 
-        showToast(
-            "Account created! Check your email to verify your account."
+    showToast(
+        "Account created. Please check your email."
+    );
+}
+
+function showEmailConfirmationScreen(email) {
+
+    const authScreen =
+        document.getElementById("authScreen");
+
+    if (!authScreen) return;
+
+    authScreen.innerHTML = `
+
+        <div class="auth-decoration"></div>
+
+        <div class="auth-card">
+
+            <div class="logo">
+
+                <div class="logo-mark">
+                    M
+                </div>
+
+                <div>
+                    <strong>
+                        My Web
+                    </strong>
+
+                    <small>
+                        Cloud Vault
+                    </small>
+                </div>
+
+            </div>
+
+
+            <div class="email-confirmation">
+
+                <div class="confirmation-icon">
+                    ✉
+                </div>
+
+
+                <div class="auth-heading">
+
+                    <span>
+                        ALMOST THERE
+                    </span>
+
+                    <h1>
+                        Check your email.
+                    </h1>
+
+                    <p>
+                        We've sent a confirmation link to:
+                    </p>
+
+                    <strong class="confirmation-email">
+                        ${escapeHTML(email)}
+                    </strong>
+
+                    <p>
+                        Open the email and tap the
+                        confirmation link to activate
+                        your Cloud Vault account.
+                    </p>
+
+                </div>
+
+
+                <button
+                    class="primary-btn full"
+                    id="confirmedEmailBtn"
+                >
+                    I've confirmed my email
+                </button>
+
+
+                <button
+                    class="auth-switch"
+                    id="backToSignInBtn"
+                >
+                    ← Back to Sign In
+                </button>
+
+
+                <p class="auth-note">
+                    Didn't receive the email?
+                    Check your spam or junk folder.
+                </p>
+
+            </div>
+
+        </div>
+
+    `;
+
+
+    document
+        .getElementById(
+            "confirmedEmailBtn"
+        )
+        .addEventListener(
+            "click",
+            () => {
+
+                restoreSignInScreen();
+
+            }
         );
 
-    }
+
+    document
+        .getElementById(
+            "backToSignInBtn"
+        )
+        .addEventListener(
+            "click",
+            () => {
+
+                restoreSignInScreen();
+
+            }
+        );
 
 }
 
+function restoreSignInScreen() {
+
+    const authScreen =
+        document.getElementById("authScreen");
+
+    if (!authScreen) return;
+
+
+    authScreen.innerHTML = `
+
+        <div class="auth-decoration"></div>
+
+        <div class="auth-card">
+
+            <div class="logo">
+
+                <div class="logo-mark">
+                    M
+                </div>
+
+                <div>
+                    <strong>
+                        My Web
+                    </strong>
+
+                    <small>
+                        Cloud Vault
+                    </small>
+                </div>
+
+            </div>
+
+
+            <div class="auth-heading">
+
+                <span>
+                    YOUR PRIVATE SPACE
+                </span>
+
+                <h1>
+                    Welcome back.
+                </h1>
+
+                <p>
+                    Sign in to access your files from anywhere.
+                </p>
+
+            </div>
+
+
+            <form id="authForm">
+
+                <label>
+                    Email
+                </label>
+
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="you@example.com"
+                    required
+                >
+
+
+                <label>
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="••••••••"
+                    minlength="6"
+                    required
+                >
+
+
+                <button
+                    class="primary-btn full"
+                    type="submit"
+                >
+
+                    <span id="authButtonText">
+                        Sign In
+                    </span>
+
+                </button>
+
+            </form>
+
+
+            <button
+                class="auth-switch"
+                id="authSwitch"
+            >
+                Don't have an account?
+                <b>Create one</b>
+            </button>
+
+
+            <p class="auth-note">
+                Your files are stored securely in the cloud.
+            </p>
+
+        </div>
+
+    `;
+
+
+    signupMode = false;
+
+
+    /*
+       Reconnect the authentication
+       event listeners because we rebuilt
+       the form.
+    */
+
+    setupAuth();
+
+}
 
 /* SIGN IN */
 
