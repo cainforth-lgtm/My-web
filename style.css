@@ -1383,3 +1383,31 @@ nav {
     }
 
     }
+.email-confirmation {
+    text-align: center;
+}
+
+.confirmation-icon {
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.confirmation-email {
+    display: block;
+    margin: 12px 0 18px;
+    word-break: break-word;
+}
+
+.email-confirmation .auth-switch {
+    display: block;
+    width: 100%;
+    margin-top: 14px;
+}
